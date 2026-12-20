@@ -5,7 +5,9 @@ namespace inventory.cars.site.Services
 {
     public class MockCarService : ICarService
     {
-        private static readonly IReadOnlyList<CarViewModel> Cars =
+        // @ClaudeCode: touch here - mutable in-memory list so new cars can be added (lost on restart)
+        private readonly Lock _sync = new();
+        private readonly List<CarViewModel> _cars =
         [
             new() { Id = 1, Make = "Toyota", Model = "Corolla", Year = 2022, Color = "Blanco", Mileage = 28500, MileageUnit = MileageUnit.Kilometers, Condition = CarCondition.Excellent, Status = CarStatus.Available, PriceUsd = 19800, PriceDop = 1188000, Location = "Patio A - Fila 1", KeyLocation = "Caja 01" },
             new() { Id = 2, Make = "Honda", Model = "CR-V", Year = 2021, Color = "Gris", Mileage = 41200, MileageUnit = MileageUnit.Kilometers, Condition = CarCondition.Good, Status = CarStatus.Available, PriceUsd = 26500, PriceDop = 1590000, Location = "Patio A - Fila 2", KeyLocation = "Caja 02" },
@@ -19,22 +21,70 @@ namespace inventory.cars.site.Services
 
         public Task<IReadOnlyList<CarViewModel>> GetCarsAsync(string? search = null)
         {
+            List<CarViewModel> snapshot;
+            lock (_sync)
+            {
+                // Newest first
+                snapshot = _cars.OrderByDescending(car => car.Id).ToList();
+            }
+
             if (string.IsNullOrWhiteSpace(search))
             {
-                return Task.FromResult(Cars);
+                return Task.FromResult<IReadOnlyList<CarViewModel>>(snapshot);
             }
 
             var term = search.Trim();
-            IReadOnlyList<CarViewModel> filtered = Cars
+            IReadOnlyList<CarViewModel> filtered = snapshot
                 .Where(car =>
                     car.Make.Contains(term, StringComparison.OrdinalIgnoreCase) ||
                     car.Model.Contains(term, StringComparison.OrdinalIgnoreCase) ||
                     car.Color.Contains(term, StringComparison.OrdinalIgnoreCase) ||
                     car.Location.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    car.Vin.Contains(term, StringComparison.OrdinalIgnoreCase) ||
                     car.Year.ToString().Contains(term))
                 .ToList();
 
             return Task.FromResult(filtered);
+        }
+
+        // @ClaudeCode: touch here - register new car (in memory only)
+        public Task<int> AddCarAsync(CarRegisterViewModel model)
+        {
+            lock (_sync)
+            {
+                var car = new CarViewModel
+                {
+                    Id = _cars.Count == 0 ? 1 : _cars.Max(existing => existing.Id) + 1,
+                    Make = model.Make.Trim(),
+                    Model = model.Model.Trim(),
+                    Year = model.Year ?? 0,
+                    Color = model.Color.Trim(),
+                    Vin = model.Vin.Trim().ToUpperInvariant(),
+                    Mileage = model.Mileage ?? 0,
+                    MileageUnit = model.MileageUnit ?? MileageUnit.Kilometers,
+                    Condition = model.ExteriorCondition ?? CarCondition.Good,
+                    Status = CarStatus.Available,
+                    Location = "Por asignar",
+                    KeyLocation = "Por asignar"
+                };
+
+                _cars.Add(car);
+                return Task.FromResult(car.Id);
+            }
+        }
+
+        public Task SetImagesAsync(int carId, Dictionary<ImageSection, IReadOnlyList<string>> images)
+        {
+            lock (_sync)
+            {
+                var car = _cars.FirstOrDefault(existing => existing.Id == carId);
+                if (car is not null)
+                {
+                    car.Images = images;
+                }
+            }
+
+            return Task.CompletedTask;
         }
     }
 }

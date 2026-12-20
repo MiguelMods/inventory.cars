@@ -10,7 +10,17 @@
         <h1 class="page-title">Resumen del inventario</h1>
         <p class="text-muted mb-0">Vehículos registrados y su estado actual.</p>
     </div>
+    @* @ClaudeCode: touch here - shortcut to car registration *@
+    <a asp-controller="Cars" asp-action="Create" class="btn btn-primary">+ Registrar auto</a>
 </div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
@@ -96,8 +106,9 @@
                             <td>@car.Color</td>
                             <td class="text-end text-nowrap">@car.Mileage.ToString("N0", usd) @(car.MileageUnit == MileageUnit.Kilometers ? "km" : "mi")</td>
                             <td><span class="badge-soft @conditionCss">@conditionText</span></td>
-                            <td class="text-end text-nowrap">@car.PriceUsd.ToString("C0", usd)</td>
-                            <td class="text-end text-nowrap">RD$ @car.PriceDop.ToString("N0", usd)</td>
+                            @* @ClaudeCode: touch here - show "—" when there is no sale price yet *@
+                            <td class="text-end text-nowrap">@(car.PriceUsd?.ToString("C0", usd) ?? "—")</td>
+                            <td class="text-end text-nowrap">@(car.PriceDop is null ? "—" : $"RD$ {car.PriceDop.Value.ToString("N0", usd)}")</td>
                             <td>@car.Location</td>
                             <td>@car.KeyLocation</td>
                             <td><span class="status-dot @statusCss">@statusText</span></td>

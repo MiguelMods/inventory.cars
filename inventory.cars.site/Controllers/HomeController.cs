@@ -28,7 +28,7 @@ namespace inventory.cars.site.Controllers
                 TotalCars = allCars.Count(car => car.Status != CarStatus.Sold),
                 AvailableCars = allCars.Count(car => car.Status == CarStatus.Available),
                 ReservedCars = allCars.Count(car => car.Status == CarStatus.Reserved),
-                InventoryValueUsd = allCars.Where(car => car.Status != CarStatus.Sold).Sum(car => car.PriceUsd)
+                InventoryValueUsd = allCars.Where(car => car.Status != CarStatus.Sold).Sum(car => car.PriceUsd ?? 0) // @ClaudeCode: touch here - sale price is optional
             };
 
             return View(model);

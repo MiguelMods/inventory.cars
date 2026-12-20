@@ -44,6 +44,9 @@ builder.Services.AddScoped<IAccountService, AccountService>();
 // Mock data until the API is ready; swap this registration for the real service later
 builder.Services.AddSingleton<ICarService, MockCarService>();
 
+// @ClaudeCode: touch here - car images saved to wwwroot/uploads
+builder.Services.AddSingleton<IImageStorageService, LocalImageStorageService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

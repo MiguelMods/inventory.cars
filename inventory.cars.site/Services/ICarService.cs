@@ -6,5 +6,11 @@ namespace inventory.cars.site.Services
     public interface ICarService
     {
         Task<IReadOnlyList<CarViewModel>> GetCarsAsync(string? search = null);
+
+        /// <summary>Registers a new car in inventory and returns its id.</summary>
+        Task<int> AddCarAsync(CarRegisterViewModel model);
+
+        /// <summary>Links stored image URLs to a car.</summary>
+        Task SetImagesAsync(int carId, Dictionary<ImageSection, IReadOnlyList<string>> images);
     }
 }

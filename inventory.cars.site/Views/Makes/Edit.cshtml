@@ -1,0 +1,16 @@
+@* @ClaudeCode: touch here - Editar marca *@
+@model MakeFormViewModel
+@{
+    ViewData["Title"] = "Editar marca";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="back-link">← Marcas</a>
+    <h1 class="page-title">Editar marca</h1>
+</div>
+
+<partial name="_Form" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

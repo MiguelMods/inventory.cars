@@ -1,6 +1,8 @@
 // @ClaudeCode: touch here - car registration form model (vehicle intake)
 using System.ComponentModel.DataAnnotations;
+using inventory.cars.site.Models.Catalog;
 using inventory.cars.site.Services;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace inventory.cars.site.Models
 {
@@ -9,13 +11,26 @@ namespace inventory.cars.site.Models
         private const string RequiredMessage = "Este campo es obligatorio.";
 
         // ---------- Vehicle ----------
-        [Required(ErrorMessage = RequiredMessage), StringLength(50)]
+        // @ClaudeCode: touch here - make / model / version come from the catalogs
+        [Required(ErrorMessage = RequiredMessage)]
         [Display(Name = "Marca")]
-        public string Make { get; set; } = string.Empty;
+        public int? MakeId { get; set; }
 
-        [Required(ErrorMessage = RequiredMessage), StringLength(50)]
+        [Required(ErrorMessage = RequiredMessage)]
         [Display(Name = "Modelo")]
-        public string Model { get; set; } = string.Empty;
+        public int? ModelId { get; set; }
+
+        [Display(Name = "Versión")]
+        public int? VersionId { get; set; }
+
+        [ValidateNever]
+        public IReadOnlyList<LookupItem> MakeOptions { get; set; } = [];
+
+        [ValidateNever]
+        public IReadOnlyList<LookupItem> ModelOptions { get; set; } = [];
+
+        [ValidateNever]
+        public IReadOnlyList<LookupItem> VersionOptions { get; set; } = [];
 
         [Required(ErrorMessage = RequiredMessage)]
         [Display(Name = "Año")]

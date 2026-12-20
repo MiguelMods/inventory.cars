@@ -14,13 +14,7 @@
     <a asp-controller="Cars" asp-action="Create" class="btn btn-primary">+ Registrar auto</a>
 </div>
 
-@if (TempData["SuccessMessage"] is string successMessage)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @successMessage
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-    </div>
-}
+@* @ClaudeCode: touch here - success message moved to _StatusMessages in the layout *@
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
@@ -101,7 +95,8 @@
                         <tr>
                             <td>
                                 <div class="fw-semibold">@car.Make @car.Model</div>
-                                <div class="small text-muted">@car.Year</div>
+                                @* @ClaudeCode: touch here - show catalog version next to the year *@
+                                <div class="small text-muted">@car.Year@(string.IsNullOrEmpty(car.Version) ? "" : $" · {car.Version}")</div>
                             </td>
                             <td>@car.Color</td>
                             <td class="text-end text-nowrap">@car.Mileage.ToString("N0", usd) @(car.MileageUnit == MileageUnit.Kilometers ? "km" : "mi")</td>

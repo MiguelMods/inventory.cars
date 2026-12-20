@@ -1,0 +1,22 @@
+@* @ClaudeCode: touch here - search + status (+ make) filter bar for catalog lists *@
+@model CatalogFilterViewModel
+
+<form method="get" class="catalog-filter" role="search">
+    <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="@Model.SearchPlaceholder" aria-label="Buscar" />
+    @if (Model.MakeOptions.Count > 0)
+    {
+        <select name="makeId" class="form-select" aria-label="Filtrar por marca">
+            <option value="">Todas las marcas</option>
+            @foreach (var make in Model.MakeOptions)
+            {
+                <option value="@make.Id" selected="@(Model.MakeId == make.Id)">@make.Name</option>
+            }
+        </select>
+    }
+    <select name="status" class="form-select" aria-label="Filtrar por estado">
+        <option value="@CatalogStatus.All" selected="@(Model.Status == CatalogStatus.All)">Todos</option>
+        <option value="@CatalogStatus.Active" selected="@(Model.Status == CatalogStatus.Active)">Activos</option>
+        <option value="@CatalogStatus.Inactive" selected="@(Model.Status == CatalogStatus.Inactive)">Inactivos</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+</form>

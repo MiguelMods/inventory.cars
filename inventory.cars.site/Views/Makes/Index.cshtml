@@ -1,0 +1,59 @@
+@* @ClaudeCode: touch here - makes list *@
+@model CatalogListViewModel<MakeViewModel>
+@{
+    ViewData["Title"] = "Marcas";
+    Model.SearchPlaceholder = "Buscar marca o país…";
+}
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="page-title">Marcas</h1>
+        <p class="text-muted mb-0">Catálogo de marcas de vehículos.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">+ Nueva marca</a>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">@Model.Items.Count registro(s)</h2>
+        <partial name="_CatalogFilter" model="Model" />
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state">No hay marcas con esos filtros.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>País de origen</th>
+                        <th class="text-end">Modelos</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var make in Model.Items)
+                    {
+                        <tr class="@(make.IsActive ? "" : "row-inactive")">
+                            <td class="fw-semibold">@make.Name</td>
+                            <td>@(make.CountryOfOrigin ?? "—")</td>
+                            <td class="text-end">
+                                <a asp-controller="CarModels" asp-action="Index" asp-route-makeId="@make.Id">@make.ModelCount</a>
+                            </td>
+                            <td><partial name="_ActiveBadge" model="make.IsActive" /></td>
+                            <td class="text-end text-nowrap row-actions">
+                                <a asp-action="Edit" asp-route-id="@make.Id" class="btn btn-sm btn-link p-0">Editar</a>
+                                <partial name="_SetActiveButton" model="(make.Id, make.IsActive)" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

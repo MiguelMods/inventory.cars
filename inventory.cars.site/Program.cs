@@ -1,6 +1,7 @@
 // @ClaudeCode: touch here - cookie authentication, global auth policy and car service
 using inventory.cars.site.Models;
 using inventory.cars.site.Services;
+using inventory.cars.site.Services.Clients;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Authorization;
@@ -46,6 +47,12 @@ builder.Services.AddSingleton<ICarService, MockCarService>();
 
 // @ClaudeCode: touch here - car images saved to wwwroot/uploads
 builder.Services.AddSingleton<IImageStorageService, LocalImageStorageService>();
+
+// @ClaudeCode: touch here - catalog clients (mock data now; replace with HttpClient-based API clients later)
+builder.Services.AddSingleton<MockCatalogStore>();
+builder.Services.AddSingleton<IMakeClient, MockMakeClient>();
+builder.Services.AddSingleton<ICarModelClient, MockCarModelClient>();
+builder.Services.AddSingleton<ICarVersionClient, MockCarVersionClient>();
 
 var app = builder.Build();
 

@@ -28,6 +28,7 @@ namespace inventory.cars.site.Models
         public int Id { get; set; }
         public string Make { get; set; } = string.Empty;
         public string Model { get; set; } = string.Empty;
+        public string? Version { get; set; } // @ClaudeCode: touch here - catalog version name
         public int Year { get; set; }
         public string Color { get; set; } = string.Empty;
         public int Mileage { get; set; }

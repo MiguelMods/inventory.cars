@@ -38,6 +38,7 @@ namespace inventory.cars.site.Services
                 .Where(car =>
                     car.Make.Contains(term, StringComparison.OrdinalIgnoreCase) ||
                     car.Model.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    (car.Version ?? string.Empty).Contains(term, StringComparison.OrdinalIgnoreCase) ||
                     car.Color.Contains(term, StringComparison.OrdinalIgnoreCase) ||
                     car.Location.Contains(term, StringComparison.OrdinalIgnoreCase) ||
                     car.Vin.Contains(term, StringComparison.OrdinalIgnoreCase) ||
@@ -48,15 +49,17 @@ namespace inventory.cars.site.Services
         }
 
         // @ClaudeCode: touch here - register new car (in memory only)
-        public Task<int> AddCarAsync(CarRegisterViewModel model)
+        public Task<int> AddCarAsync(CarRegisterViewModel model, CatalogSelection selection)
         {
             lock (_sync)
             {
                 var car = new CarViewModel
                 {
                     Id = _cars.Count == 0 ? 1 : _cars.Max(existing => existing.Id) + 1,
-                    Make = model.Make.Trim(),
-                    Model = model.Model.Trim(),
+                    // @ClaudeCode: touch here - names come from the catalogs
+                    Make = selection.MakeName,
+                    Model = selection.ModelName,
+                    Version = selection.VersionName,
                     Year = model.Year ?? 0,
                     Color = model.Color.Trim(),
                     Vin = model.Vin.Trim().ToUpperInvariant(),

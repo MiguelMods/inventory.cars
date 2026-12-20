@@ -1,0 +1,16 @@
+@* @ClaudeCode: touch here - Nuevo modelo *@
+@model CarModelFormViewModel
+@{
+    ViewData["Title"] = "Nuevo modelo";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="back-link">← Modelos</a>
+    <h1 class="page-title">Nuevo modelo</h1>
+</div>
+
+<partial name="_Form" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

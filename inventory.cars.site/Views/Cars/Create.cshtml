@@ -30,32 +30,46 @@
     <section class="panel form-panel">
         <div class="panel-header"><h2 class="panel-title">Datos del vehículo</h2></div>
         <div class="panel-body row g-3">
+            @* @ClaudeCode: touch here - make / model / version from catalogs (cascading) *@
             <div class="col-md-4">
-                <label asp-for="Make" class="form-label required"></label>
-                <input asp-for="Make" class="form-control" />
-                <span asp-validation-for="Make" class="invalid-text"></span>
+                <label asp-for="MakeId" class="form-label required"></label>
+                <select asp-for="MakeId" asp-items="@(new SelectList(Model.MakeOptions, nameof(LookupItem.Id), nameof(LookupItem.Name)))" class="form-select">
+                    <option value="">Selecciona…</option>
+                </select>
+                <span asp-validation-for="MakeId" class="invalid-text"></span>
             </div>
             <div class="col-md-4">
-                <label asp-for="Model" class="form-label required"></label>
-                <input asp-for="Model" class="form-control" />
-                <span asp-validation-for="Model" class="invalid-text"></span>
+                <label asp-for="ModelId" class="form-label required"></label>
+                <select asp-for="ModelId" asp-items="@(new SelectList(Model.ModelOptions, nameof(LookupItem.Id), nameof(LookupItem.Name)))" class="form-select"
+                        data-cascade-from="#MakeId" data-cascade-url="@Url.Action("Models", "CatalogLookup")?makeId=">
+                    <option value="">Selecciona…</option>
+                </select>
+                <span asp-validation-for="ModelId" class="invalid-text"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="VersionId" class="form-label"></label> <span class="optional-tag">Opcional</span>
+                <select asp-for="VersionId" asp-items="@(new SelectList(Model.VersionOptions, nameof(LookupItem.Id), nameof(LookupItem.Name)))" class="form-select"
+                        data-cascade-from="#ModelId" data-cascade-url="@Url.Action("Versions", "CatalogLookup")?modelId=">
+                    <option value="">Sin versión</option>
+                </select>
+                <span asp-validation-for="VersionId" class="invalid-text"></span>
             </div>
             <div class="col-md-2">
                 <label asp-for="Year" class="form-label required"></label>
                 <input asp-for="Year" class="form-control" type="number" min="1950" max="@(DateTime.Today.Year + 1)" />
                 <span asp-validation-for="Year" class="invalid-text"></span>
             </div>
-            <div class="col-md-2">
+            <div class="col-md-3">
                 <label asp-for="Color" class="form-label required"></label>
                 <input asp-for="Color" class="form-control" />
                 <span asp-validation-for="Color" class="invalid-text"></span>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <label asp-for="Vin" class="form-label required"></label>
                 <input asp-for="Vin" class="form-control text-uppercase font-monospace" maxlength="17" autocomplete="off" />
                 <span asp-validation-for="Vin" class="invalid-text"></span>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-3">
                 <label asp-for="PlateNumber" class="form-label"></label> <span class="optional-tag">Opcional</span>
                 <input asp-for="PlateNumber" class="form-control text-uppercase" />
                 <span asp-validation-for="PlateNumber" class="invalid-text"></span>
@@ -253,4 +267,5 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/car-register.js" asp-append-version="true"></script>
+    <script src="~/js/catalog-cascade.js" asp-append-version="true"></script>
 }

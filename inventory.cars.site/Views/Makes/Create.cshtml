@@ -1,0 +1,16 @@
+@* @ClaudeCode: touch here - Nueva marca *@
+@model MakeFormViewModel
+@{
+    ViewData["Title"] = "Nueva marca";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="back-link">← Marcas</a>
+    <h1 class="page-title">Nueva marca</h1>
+</div>
+
+<partial name="_Form" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

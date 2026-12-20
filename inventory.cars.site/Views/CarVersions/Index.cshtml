@@ -1,0 +1,59 @@
+@* @ClaudeCode: touch here - car versions list *@
+@model CatalogListViewModel<CarVersionViewModel>
+@{
+    ViewData["Title"] = "Versiones";
+    Model.SearchPlaceholder = "Buscar versión, modelo o marca…";
+}
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="page-title">Versiones</h1>
+        <p class="text-muted mb-0">Versiones de cada modelo y sus años.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">+ Nueva versión</a>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">@Model.Items.Count registro(s)</h2>
+        <partial name="_CatalogFilter" model="Model" />
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty-state">No hay versiones con esos filtros.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Marca</th>
+                        <th>Modelo</th>
+                        <th>Versión</th>
+                        <th>Años</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var version in Model.Items)
+                    {
+                        <tr class="@(version.IsActive ? "" : "row-inactive")">
+                            <td>@version.MakeName</td>
+                            <td>@version.ModelName</td>
+                            <td class="fw-semibold">@version.Name</td>
+                            <td class="text-nowrap">@version.YearRange</td>
+                            <td><partial name="_ActiveBadge" model="version.IsActive" /></td>
+                            <td class="text-end text-nowrap row-actions">
+                                <a asp-action="Edit" asp-route-id="@version.Id" class="btn btn-sm btn-link p-0">Editar</a>
+                                <partial name="_SetActiveButton" model="(version.Id, version.IsActive)" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

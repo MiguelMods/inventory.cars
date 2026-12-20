@@ -1,0 +1,15 @@
+@* @ClaudeCode: touch here - activate / deactivate row action; model = (Id, IsActive) *@
+@model (int Id, bool IsActive)
+
+<form asp-action="SetActive" method="post" class="d-inline">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <input type="hidden" name="isActive" value="@((!Model.IsActive).ToString().ToLowerInvariant())" />
+    @if (Model.IsActive)
+    {
+        <button type="submit" class="btn btn-sm btn-link text-danger p-0">Desactivar</button>
+    }
+    else
+    {
+        <button type="submit" class="btn btn-sm btn-link text-success p-0">Activar</button>
+    }
+</form>

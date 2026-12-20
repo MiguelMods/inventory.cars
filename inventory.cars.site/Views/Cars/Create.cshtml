@@ -1,0 +1,271 @@
+@* @ClaudeCode: touch here - car registration form (vehicle intake) *@
+@using inventory.cars.site.Services
+@model CarRegisterViewModel
+@{
+    ViewData["Title"] = "Registrar auto";
+    var conditionItems = Html.GetEnumSelectList<CarCondition>();
+    var currencyItems = Html.GetEnumSelectList<Currency>();
+    var imageSections = new[]
+    {
+        (Field: nameof(CarRegisterViewModel.ExteriorImages), Title: "Exterior", Hint: "Frente, laterales, parte trasera y techo."),
+        (Field: nameof(CarRegisterViewModel.InteriorImages), Title: "Interior", Hint: "Asientos, tablero, consola y techo interior."),
+        (Field: nameof(CarRegisterViewModel.EngineImages), Title: "Motor", Hint: "Compartimiento del motor y etiquetas."),
+        (Field: nameof(CarRegisterViewModel.TiresAndRimsImages), Title: "Neumáticos y aros", Hint: "Cada neumático y su aro."),
+        (Field: nameof(CarRegisterViewModel.OtherImages), Title: "Otros", Hint: "Daños, documentos u otros detalles.")
+    };
+}
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="page-title">Registrar auto</h1>
+        <p class="text-muted mb-0">Completa los datos del vehículo que entra al inventario.</p>
+    </div>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Volver al resumen</a>
+</div>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data" novalidate id="carRegisterForm">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+
+    @* ---------- Vehicle ---------- *@
+    <section class="panel form-panel">
+        <div class="panel-header"><h2 class="panel-title">Datos del vehículo</h2></div>
+        <div class="panel-body row g-3">
+            @* @ClaudeCode: touch here - make / model / version from catalogs (cascading) *@
+            <div class="col-md-4">
+                <label asp-for="MakeId" class="form-label required"></label>
+                <select asp-for="MakeId" asp-items="@(new SelectList(Model.MakeOptions, nameof(LookupItem.Id), nameof(LookupItem.Name)))" class="form-select">
+                    <option value="">Selecciona…</option>
+                </select>
+                <span asp-validation-for="MakeId" class="invalid-text"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ModelId" class="form-label required"></label>
+                <select asp-for="ModelId" asp-items="@(new SelectList(Model.ModelOptions, nameof(LookupItem.Id), nameof(LookupItem.Name)))" class="form-select"
+                        data-cascade-from="#MakeId" data-cascade-url="@Url.Action("Models", "CatalogLookup")?makeId=">
+                    <option value="">Selecciona…</option>
+                </select>
+                <span asp-validation-for="ModelId" class="invalid-text"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="VersionId" class="form-label"></label> <span class="optional-tag">Opcional</span>
+                <select asp-for="VersionId" asp-items="@(new SelectList(Model.VersionOptions, nameof(LookupItem.Id), nameof(LookupItem.Name)))" class="form-select"
+                        data-cascade-from="#ModelId" data-cascade-url="@Url.Action("Versions", "CatalogLookup")?modelId=">
+                    <option value="">Sin versión</option>
+                </select>
+                <span asp-validation-for="VersionId" class="invalid-text"></span>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="Year" class="form-label required"></label>
+                <input asp-for="Year" class="form-control" type="number" min="1950" max="@(DateTime.Today.Year + 1)" />
+                <span asp-validation-for="Year" class="invalid-text"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Color" class="form-label required"></label>
+                <input asp-for="Color" class="form-control" />
+                <span asp-validation-for="Color" class="invalid-text"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Vin" class="form-label required"></label>
+                <input asp-for="Vin" class="form-control text-uppercase font-monospace" maxlength="17" autocomplete="off" />
+                <span asp-validation-for="Vin" class="invalid-text"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="PlateNumber" class="form-label"></label> <span class="optional-tag">Opcional</span>
+                <input asp-for="PlateNumber" class="form-control text-uppercase" />
+                <span asp-validation-for="PlateNumber" class="invalid-text"></span>
+            </div>
+        </div>
+    </section>
+
+    @* ---------- Mechanics ---------- *@
+    <section class="panel form-panel">
+        <div class="panel-header"><h2 class="panel-title">Motor y mecánica</h2></div>
+        <div class="panel-body row g-3">
+            <div class="col-md-4">
+                <label asp-for="Transmission" class="form-label required"></label>
+                <select asp-for="Transmission" asp-items="Html.GetEnumSelectList<TransmissionType>()" class="form-select">
+                    <option value="">Selecciona…</option>
+                </select>
+                <span asp-validation-for="Transmission" class="invalid-text"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="EngineDisplacementCc" class="form-label required"></label>
+                <input asp-for="EngineDisplacementCc" class="form-control" type="number" min="50" max="10000" />
+                <span asp-validation-for="EngineDisplacementCc" class="invalid-text"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="CylinderCount" class="form-label required"></label>
+                <input asp-for="CylinderCount" class="form-control" type="number" min="1" max="16" />
+                <span asp-validation-for="CylinderCount" class="invalid-text"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Mileage" class="form-label required"></label>
+                <input asp-for="Mileage" class="form-control" type="number" min="0" />
+                <span asp-validation-for="Mileage" class="invalid-text"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="MileageUnit" class="form-label required"></label>
+                <select asp-for="MileageUnit" asp-items="Html.GetEnumSelectList<MileageUnit>()" class="form-select">
+                    <option value="">Selecciona…</option>
+                </select>
+                <span asp-validation-for="MileageUnit" class="invalid-text"></span>
+            </div>
+        </div>
+    </section>
+
+    @* ---------- Condition ---------- *@
+    <section class="panel form-panel">
+        <div class="panel-header"><h2 class="panel-title">Condición</h2></div>
+        <div class="panel-body row g-3">
+            <div class="col-6 col-md-3">
+                <label asp-for="InteriorCondition" class="form-label required"></label>
+                <select asp-for="InteriorCondition" asp-items="conditionItems" class="form-select"><option value="">Selecciona…</option></select>
+                <span asp-validation-for="InteriorCondition" class="invalid-text"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="ExteriorCondition" class="form-label required"></label>
+                <select asp-for="ExteriorCondition" asp-items="conditionItems" class="form-select"><option value="">Selecciona…</option></select>
+                <span asp-validation-for="ExteriorCondition" class="invalid-text"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="TireCondition" class="form-label required"></label>
+                <select asp-for="TireCondition" asp-items="conditionItems" class="form-select"><option value="">Selecciona…</option></select>
+                <span asp-validation-for="TireCondition" class="invalid-text"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="RimCondition" class="form-label required"></label>
+                <select asp-for="RimCondition" asp-items="conditionItems" class="form-select"><option value="">Selecciona…</option></select>
+                <span asp-validation-for="RimCondition" class="invalid-text"></span>
+            </div>
+        </div>
+    </section>
+
+    @* ---------- Origin ---------- *@
+    <section class="panel form-panel">
+        <div class="panel-header"><h2 class="panel-title">Origen e importación</h2></div>
+        <div class="panel-body row g-3 align-items-end">
+            <div class="col-md-4">
+                <label asp-for="CountryOfOrigin" class="form-label required"></label>
+                <input asp-for="CountryOfOrigin" class="form-control" />
+                <span asp-validation-for="CountryOfOrigin" class="invalid-text"></span>
+            </div>
+            <div class="col-md-3">
+                <div class="form-check form-switch mb-2">
+                    <input asp-for="IsImported" class="form-check-input" role="switch" data-toggle-target="#importerGroup" />
+                    <label asp-for="IsImported" class="form-check-label"></label>
+                </div>
+            </div>
+            <div class="col-md-5" id="importerGroup">
+                <label asp-for="OriginalImporter" class="form-label"></label> <span class="optional-tag">Si aplica</span>
+                <input asp-for="OriginalImporter" class="form-control" />
+                <span asp-validation-for="OriginalImporter" class="invalid-text"></span>
+            </div>
+        </div>
+    </section>
+
+    @* ---------- Purchase ---------- *@
+    <section class="panel form-panel">
+        <div class="panel-header"><h2 class="panel-title">Compra</h2></div>
+        <div class="panel-body row g-3">
+            <div class="col-md-4">
+                <label asp-for="PurchasePrice" class="form-label required"></label>
+                <div class="input-group">
+                    <input asp-for="PurchasePrice" class="form-control" type="number" min="0" step="0.01" />
+                    <select asp-for="PurchaseCurrency" asp-items="currencyItems" class="form-select currency-select" aria-label="Moneda del precio de compra"></select>
+                </div>
+                <span asp-validation-for="PurchasePrice" class="invalid-text"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ImportPrice" class="form-label"></label> <span class="optional-tag">Opcional</span>
+                <div class="input-group">
+                    <input asp-for="ImportPrice" class="form-control" type="number" min="0" step="0.01" />
+                    <select asp-for="ImportCurrency" asp-items="currencyItems" class="form-select currency-select" aria-label="Moneda del precio de importación"></select>
+                </div>
+                <span asp-validation-for="ImportPrice" class="invalid-text"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="LastMaintenanceDate" class="form-label"></label> <span class="optional-tag">Opcional</span>
+                <input asp-for="LastMaintenanceDate" class="form-control" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="LastMaintenanceDate" class="invalid-text"></span>
+            </div>
+        </div>
+    </section>
+
+    @* ---------- Intake ---------- *@
+    <section class="panel form-panel">
+        <div class="panel-header"><h2 class="panel-title">Recepción</h2></div>
+        <div class="panel-body row g-3 align-items-start">
+            <div class="col-md-5">
+                <label asp-for="BroughtByName" class="form-label required"></label>
+                <input asp-for="BroughtByName" class="form-control" />
+                <span asp-validation-for="BroughtByName" class="invalid-text"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="BroughtByType" class="form-label required"></label>
+                <select asp-for="BroughtByType" asp-items="Html.GetEnumSelectList<BroughtByType>()" class="form-select">
+                    <option value="">Selecciona…</option>
+                </select>
+                <span asp-validation-for="BroughtByType" class="invalid-text"></span>
+            </div>
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input asp-for="IsTradeIn" class="form-check-input" role="switch" data-toggle-target="#tradeInGroup" />
+                    <label asp-for="IsTradeIn" class="form-check-label"></label>
+                </div>
+            </div>
+            <div class="col-md-4" id="tradeInGroup">
+                <label asp-for="TradeInAmount" class="form-label required"></label>
+                <div class="input-group">
+                    <input asp-for="TradeInAmount" class="form-control" type="number" min="0" step="0.01" />
+                    <select asp-for="TradeInCurrency" asp-items="currencyItems" class="form-select currency-select" aria-label="Moneda del monto recibido"></select>
+                </div>
+                <span asp-validation-for="TradeInAmount" class="invalid-text"></span>
+            </div>
+        </div>
+    </section>
+
+    @* ---------- Images ---------- *@
+    <section class="panel form-panel">
+        <div class="panel-header">
+            <h2 class="panel-title">Imágenes</h2>
+            <span class="small text-muted">Opcional · JPG o PNG · máx. @ImageFileRules.MaxImagesPerSection por sección · 5 MB c/u</span>
+        </div>
+        <div class="panel-body row g-3">
+            @foreach (var imageSection in imageSections)
+            {
+                <div class="col-md-6 col-xl-4">
+                    <div class="image-section">
+                        <div class="fw-semibold">@imageSection.Title</div>
+                        <div class="small text-muted mb-2">@imageSection.Hint</div>
+                        <input type="file" name="@imageSection.Field" id="@imageSection.Field" class="form-control form-control-sm image-input"
+                               multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                               data-max-files="@ImageFileRules.MaxImagesPerSection" data-max-bytes="@ImageFileRules.MaxFileBytes" />
+                        <div class="invalid-text image-error">@string.Join(" ", ViewData.ModelState[imageSection.Field]?.Errors.Select(e => e.ErrorMessage) ?? [])</div>
+                        <div class="image-preview"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    @* ---------- Comments ---------- *@
+    <section class="panel form-panel">
+        <div class="panel-header"><h2 class="panel-title">Observaciones</h2></div>
+        <div class="panel-body">
+            <label asp-for="Comments" class="form-label"></label> <span class="optional-tag">Opcional</span>
+            <textarea asp-for="Comments" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Comments" class="invalid-text"></span>
+        </div>
+    </section>
+
+    <div class="form-actions">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary px-4">Registrar en inventario</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/car-register.js" asp-append-version="true"></script>
+    <script src="~/js/catalog-cascade.js" asp-append-version="true"></script>
+}

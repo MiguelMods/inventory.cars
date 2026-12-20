@@ -1,0 +1,17 @@
+@* @ClaudeCode: touch here - Editar versión *@
+@model CarVersionFormViewModel
+@{
+    ViewData["Title"] = "Editar versión";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="back-link">← Versiones</a>
+    <h1 class="page-title">Editar versión</h1>
+</div>
+
+<partial name="_Form" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/catalog-cascade.js" asp-append-version="true"></script>
+}

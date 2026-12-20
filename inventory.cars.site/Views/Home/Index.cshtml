@@ -1,8 +1,116 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@* @ClaudeCode: touch here - operator dashboard: summary cards + car list *@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Resumen";
+    var usd = System.Globalization.CultureInfo.GetCultureInfo("en-US");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="page-title">Resumen del inventario</h1>
+        <p class="text-muted mb-0">Vehículos registrados y su estado actual.</p>
+    </div>
+    @* @ClaudeCode: touch here - shortcut to car registration *@
+    <a asp-controller="Cars" asp-action="Create" class="btn btn-primary">+ Registrar auto</a>
 </div>
+
+@* @ClaudeCode: touch here - success message moved to _StatusMessages in the layout *@
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <span class="stat-label">En inventario</span>
+            <span class="stat-value">@Model.TotalCars</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <span class="stat-label">Disponibles</span>
+            <span class="stat-value">@Model.AvailableCars</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <span class="stat-label">Reservados</span>
+            <span class="stat-value">@Model.ReservedCars</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <span class="stat-label">Valor (USD)</span>
+            <span class="stat-value">@Model.InventoryValueUsd.ToString("C0", usd)</span>
+        </div>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title">Vehículos</h2>
+        <form method="get" asp-action="Index" class="search-form" role="search">
+            <input type="search" name="search" value="@Model.Search" class="form-control" placeholder="Buscar marca, modelo, año, color…" aria-label="Buscar vehículos" />
+            <button type="submit" class="btn btn-primary">Buscar</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Search))
+            {
+                <a asp-action="Index" class="btn btn-link text-muted">Limpiar</a>
+            }
+        </form>
+    </div>
+
+    @if (Model.Cars.Count == 0)
+    {
+        <div class="empty-state">No se encontraron vehículos para “@Model.Search”.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table app-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Vehículo</th>
+                        <th>Color</th>
+                        <th class="text-end">Millaje</th>
+                        <th>Condición</th>
+                        <th class="text-end">Precio USD</th>
+                        <th class="text-end">Precio DOP</th>
+                        <th>Ubicación</th>
+                        <th>Llaves</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var car in Model.Cars)
+                    {
+                        var (conditionText, conditionCss) = car.Condition switch
+                        {
+                            CarCondition.Excellent => ("Excelente", "badge-soft-success"),
+                            CarCondition.Good => ("Buena", "badge-soft-info"),
+                            _ => ("Mala", "badge-soft-warning")
+                        };
+                        var (statusText, statusCss) = car.Status switch
+                        {
+                            CarStatus.Available => ("Disponible", "status-available"),
+                            CarStatus.Reserved => ("Reservado", "status-reserved"),
+                            _ => ("Vendido", "status-sold")
+                        };
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@car.Make @car.Model</div>
+                                @* @ClaudeCode: touch here - show catalog version next to the year *@
+                                <div class="small text-muted">@car.Year@(string.IsNullOrEmpty(car.Version) ? "" : $" · {car.Version}")</div>
+                            </td>
+                            <td>@car.Color</td>
+                            <td class="text-end text-nowrap">@car.Mileage.ToString("N0", usd) @(car.MileageUnit == MileageUnit.Kilometers ? "km" : "mi")</td>
+                            <td><span class="badge-soft @conditionCss">@conditionText</span></td>
+                            @* @ClaudeCode: touch here - show "—" when there is no sale price yet *@
+                            <td class="text-end text-nowrap">@(car.PriceUsd?.ToString("C0", usd) ?? "—")</td>
+                            <td class="text-end text-nowrap">@(car.PriceDop is null ? "—" : $"RD$ {car.PriceDop.Value.ToString("N0", usd)}")</td>
+                            <td>@car.Location</td>
+                            <td>@car.KeyLocation</td>
+                            <td><span class="status-dot @statusCss">@statusText</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

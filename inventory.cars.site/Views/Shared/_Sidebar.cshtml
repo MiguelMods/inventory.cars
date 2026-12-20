@@ -1,0 +1,66 @@
+@* @ClaudeCode: touch here - collapsible, sticky side menu (partial view) *@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    // @ClaudeCode: touch here - catalog links enabled (admin only)
+    var isAdmin = User.IsInRole("Admin");
+    var catalogItems = new[]
+    {
+        (Label: "Marcas", Controller: "Makes", Icon: "M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"),
+        (Label: "Modelos", Controller: "CarModels", Icon: "M12 2l10 5-10 5L2 7l10-5zm-10 10l10 5 10-5M2 17l10 5 10-5"),
+        (Label: "Versiones", Controller: "CarVersions", Icon: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01")
+    };
+    var upcomingItems = new[]
+    {
+        (Label: "Usuarios", Icon: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm14 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"),
+        (Label: "Permisos", Icon: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z")
+    };
+}
+
+<aside class="sidebar" id="appSidebar" aria-label="Menú principal">
+    <a class="sidebar-brand" asp-controller="Home" asp-action="Index" title="Inventory Cars">
+        <span class="brand-mark brand-mark-light">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14m-14 0a2 2 0 0 0-2 2v3h2m14-5a2 2 0 0 1 2 2v3h-2M5 16v2m14-2v2M7.5 14h.01M16.5 14h.01" /></svg>
+        </span>
+        <span class="sidebar-label">Inventory Cars</span>
+    </a>
+
+    <nav class="sidebar-nav">
+        <div class="sidebar-heading"><span class="sidebar-label">Inventario</span></div>
+        <a class="sidebar-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index" title="Resumen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v9H3zm11 0h7v5h-7zm0 9h7v9h-7zM3 16h7v5H3z" /></svg>
+            <span class="sidebar-label">Resumen</span>
+        </a>
+        <a class="sidebar-link @(currentController == "Cars" ? "active" : "")" asp-controller="Cars" asp-action="Create" title="Registrar auto">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zm0-14v8m-4-4h8" /></svg>
+            <span class="sidebar-label">Registrar auto</span>
+        </a>
+
+        @if (isAdmin)
+        {
+            <div class="sidebar-heading"><span class="sidebar-label">Catálogos</span></div>
+            @foreach (var item in catalogItems)
+            {
+                <a class="sidebar-link @(currentController == item.Controller ? "active" : "")" asp-controller="@item.Controller" asp-action="Index" title="@item.Label">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="@item.Icon" /></svg>
+                    <span class="sidebar-label">@item.Label</span>
+                </a>
+            }
+
+            <div class="sidebar-heading"><span class="sidebar-label">Administración</span></div>
+            @foreach (var item in upcomingItems)
+            {
+                <span class="sidebar-link disabled" aria-disabled="true" title="@item.Label (próximamente)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="@item.Icon" /></svg>
+                    <span class="sidebar-label">@item.Label</span>
+                    <span class="sidebar-soon sidebar-label">Próximamente</span>
+                </span>
+            }
+        }
+    </nav>
+
+    <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" title="Plegar / expandir menú" aria-controls="appSidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        <span class="sidebar-label">Plegar menú</span>
+    </button>
+</aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>

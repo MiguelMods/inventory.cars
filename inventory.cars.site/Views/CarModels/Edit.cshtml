@@ -1,0 +1,16 @@
+@* @ClaudeCode: touch here - Editar modelo *@
+@model CarModelFormViewModel
+@{
+    ViewData["Title"] = "Editar modelo";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="back-link">← Modelos</a>
+    <h1 class="page-title">Editar modelo</h1>
+</div>
+
+<partial name="_Form" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

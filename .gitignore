@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# @ClaudeCode: touch here - runtime car image uploads
+inventory.cars.site/wwwroot/uploads/

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="inventory.cars.api/inventory.cars.api.csproj" />
+  <Project Path="inventory.cars.site/inventory.cars.site.csproj" />
+</Solution>

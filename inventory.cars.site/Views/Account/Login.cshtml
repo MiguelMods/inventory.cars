@@ -1,0 +1,59 @@
+@* @ClaudeCode: touch here - sign-in page *@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+    Layout = "_AuthLayout";
+}
+
+<div class="auth-wrapper">
+    <aside class="auth-brand d-none d-lg-flex">
+        <div class="brand-mark brand-mark-lg">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14m-14 0a2 2 0 0 0-2 2v3h2m14-5a2 2 0 0 1 2 2v3h-2M5 16v2m14-2v2M7.5 14h.01M16.5 14h.01" /></svg>
+        </div>
+        <h2 class="auth-brand-title">Inventory Cars</h2>
+        <p class="auth-brand-text">Control total del inventario de vehículos: ubicación, llaves, condición y precios en un solo lugar.</p>
+        <span class="auth-brand-foot">&copy; @DateTime.Now.Year Inventory Cars</span>
+    </aside>
+
+    <main class="auth-form-area">
+        <div class="auth-card">
+            <div class="d-flex align-items-center gap-2 mb-4 d-lg-none">
+                <div class="brand-mark">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14m-14 0a2 2 0 0 0-2 2v3h2m14-5a2 2 0 0 1 2 2v3h-2M5 16v2m14-2v2M7.5 14h.01M16.5 14h.01" /></svg>
+                </div>
+                <span class="fw-semibold">Inventory Cars</span>
+            </div>
+
+            <h1 class="auth-title">Bienvenido</h1>
+            <p class="text-muted mb-4">Ingresa tus credenciales para continuar.</p>
+
+            <form asp-action="Login" method="post" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="UserName" class="form-label"></label>
+                    <input asp-for="UserName" class="form-control form-control-lg" autocomplete="username" autofocus />
+                    <span asp-validation-for="UserName" class="invalid-text"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control form-control-lg" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="invalid-text"></span>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label"></label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100">Iniciar sesión</button>
+            </form>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

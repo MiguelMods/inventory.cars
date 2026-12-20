@@ -1,6 +1,37 @@
-@inventory.cars.api_HostAddress = http://localhost:5222
+# @ClaudeCode: touch here - auth endpoint tests
+@inventory.cars.api_HostAddress = https://localhost:7296
 
-GET {{inventory.cars.api_HostAddress}}/weatherforecast/
-Accept: application/json
+# @name login
+POST {{inventory.cars.api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "userName": "admin",
+  "password": "Admin123!"
+}
+
+###
+
+GET {{inventory.cars.api_HostAddress}}/api/auth/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+
+# @name refresh
+POST {{inventory.cars.api_HostAddress}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{login.response.body.$.refreshToken}}"
+}
+
+###
+
+POST {{inventory.cars.api_HostAddress}}/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh.response.body.$.refreshToken}}"
+}
 
 ###

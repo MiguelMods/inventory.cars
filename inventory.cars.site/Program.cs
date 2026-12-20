@@ -31,12 +31,27 @@ builder.Services
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+        // @ClaudeCode: touch here - refreshes the API access token stored in the cookie
+        options.EventsType = typeof(TokenRefreshCookieEvents);
     });
 
 builder.Services.AddAuthorization();
 
-// Temporary demo user until the API handles authentication
-builder.Services.Configure<DemoUserOptions>(builder.Configuration.GetSection(DemoUserOptions.SectionName));
+// @ClaudeCode: touch here - API connection and auth client (replaces the temporary demo user)
+builder.Services.AddOptions<ApiOptions>()
+    .Bind(builder.Configuration.GetSection(ApiOptions.SectionName))
+    .Validate(o => Uri.IsWellFormedUriString(o.BaseUrl, UriKind.Absolute), "Api:BaseUrl must be an absolute URL.")
+    .ValidateOnStart();
+
+builder.Services.AddHttpClient<IAuthClient, AuthClient>((serviceProvider, client) =>
+{
+    var api = serviceProvider.GetRequiredService<Microsoft.Extensions.Options.IOptions<ApiOptions>>().Value;
+    client.BaseAddress = new Uri(api.BaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<TokenRefreshCookieEvents>();
 
 // @ClaudeCode: touch here - account service handles cookie sign-in / sign-out
 builder.Services.AddHttpContextAccessor();

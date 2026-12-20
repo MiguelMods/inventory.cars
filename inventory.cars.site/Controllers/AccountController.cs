@@ -1,6 +1,7 @@
 // @ClaudeCode: touch here - cookie logic delegated to IAccountService
 using inventory.cars.site.Models;
 using inventory.cars.site.Services;
+using inventory.cars.site.Services.Clients;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -30,9 +31,11 @@ namespace inventory.cars.site.Controllers
                 return View(model);
             }
 
-            if (!await accountService.SignInAsync(model.UserName, model.Password, model.RememberMe))
+            // @ClaudeCode: touch here - API returns the error (bad credentials or server unavailable)
+            var result = await accountService.SignInAsync(model.UserName, model.Password, model.RememberMe);
+            if (!result.Succeeded)
             {
-                ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos.");
+                ModelState.AddClientError(result);
                 return View(model);
             }
 

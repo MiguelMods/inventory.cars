@@ -1,61 +1,96 @@
-// @ClaudeCode: touch here - cookie sign-in / sign-out moved out of AccountController
+// @ClaudeCode: touch here - cookie sign-in now validates against the API and stores the JWT tokens in the cookie
+using System.Globalization;
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
-using inventory.cars.site.Models;
+using inventory.cars.site.Models.Auth;
+using inventory.cars.site.Services.Clients;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.Extensions.Options;
 
 namespace inventory.cars.site.Services
 {
-    public class AccountService(IOptions<DemoUserOptions> demoUser, IHttpContextAccessor httpContextAccessor) : IAccountService
+    public class AccountService(IAuthClient authClient, IHttpContextAccessor httpContextAccessor)
+        : IAccountService
     {
-        private readonly DemoUserOptions _demoUser = demoUser.Value;
+        public const string AccessTokenName = "access_token";
+        public const string RefreshTokenName = "refresh_token";
+        public const string ExpiresAtName = "expires_at";
 
         private HttpContext HttpContext =>
-            httpContextAccessor.HttpContext ?? throw new InvalidOperationException("No active HttpContext.");
+            httpContextAccessor.HttpContext
+            ?? throw new InvalidOperationException("No active HttpContext.");
 
-        public async Task<bool> SignInAsync(string userName, string password, bool rememberMe)
+        public async Task<ClientResult> SignInAsync(
+            string userName,
+            string password,
+            bool rememberMe
+        )
         {
-            // Temporary check against the demo user; replace with an API call later
-            if (!IsValidDemoUser(userName, password))
+            var result = await authClient.LoginAsync(
+                userName,
+                password,
+                HttpContext.RequestAborted
+            );
+            if (!result.Succeeded || result.Value is null)
             {
-                return false;
+                return result;
             }
 
-            var claims = new List<Claim>
-            {
-                new(ClaimTypes.NameIdentifier, _demoUser.UserName),
-                new(ClaimTypes.Name, string.IsNullOrWhiteSpace(_demoUser.DisplayName) ? _demoUser.UserName : _demoUser.DisplayName),
-                new(ClaimTypes.Role, _demoUser.Role)
-            };
-
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var session = result.Value;
+            var identity = new ClaimsIdentity(
+                BuildClaims(session.User),
+                CookieAuthenticationDefaults.AuthenticationScheme
+            );
             var properties = new AuthenticationProperties { IsPersistent = rememberMe };
+            StoreTokens(properties, session);
 
-            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity), properties);
-            return true;
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(identity),
+                properties
+            );
+            return ClientResult.Ok();
         }
 
-        public Task SignOutAsync()
+        public async Task SignOutAsync()
         {
-            return HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        }
-
-        private bool IsValidDemoUser(string userName, string password)
-        {
-            if (string.IsNullOrEmpty(_demoUser.UserName) || string.IsNullOrEmpty(_demoUser.Password))
+            var refreshToken = await HttpContext.GetTokenAsync(RefreshTokenName);
+            if (!string.IsNullOrEmpty(refreshToken))
             {
-                return false;
+                await authClient.LogoutAsync(refreshToken, HttpContext.RequestAborted);
             }
 
-            var userMatches = string.Equals(userName, _demoUser.UserName, StringComparison.OrdinalIgnoreCase);
-            var passwordMatches = CryptographicOperations.FixedTimeEquals(
-                Encoding.UTF8.GetBytes(password),
-                Encoding.UTF8.GetBytes(_demoUser.Password));
-
-            return userMatches && passwordMatches;
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         }
+
+        /// <summary>Writes the API tokens into the cookie properties (the cookie is encrypted).</summary>
+        public static void StoreTokens(
+            AuthenticationProperties properties,
+            AuthSessionModel session
+        )
+        {
+            properties.StoreTokens([
+                new AuthenticationToken { Name = AccessTokenName, Value = session.AccessToken },
+                new AuthenticationToken { Name = RefreshTokenName, Value = session.RefreshToken },
+                new AuthenticationToken
+                {
+                    Name = ExpiresAtName,
+                    Value = session.AccessTokenExpiresAtUtc.ToString(
+                        "o",
+                        CultureInfo.InvariantCulture
+                    ),
+                },
+            ]);
+        }
+
+        private static List<Claim> BuildClaims(AuthUserModel user) =>
+            [
+                new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new(
+                    ClaimTypes.Name,
+                    string.IsNullOrWhiteSpace(user.DisplayName) ? user.UserName : user.DisplayName
+                ),
+                new("username", user.UserName),
+                new(ClaimTypes.Role, user.Role),
+            ];
     }
 }
